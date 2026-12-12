@@ -178,7 +178,7 @@ footer b{color:var(--ink);font-weight:400}
   <div class="wrap perks">
     <div><b>Envío gratis</b>En compras desde $150.000 a todo el país.</div>
     <div><b>Cambios en 30 días</b>Si la talla no es, la cambiamos sin costo.</div>
-    <div><b>Pago con Bre-B</b>Paga al instante desde tu banco o billetera a la llave <span style="color:var(--gold2)">313 699 8645</span>.</div>
+    <div><b>Pago con Bre-B</b>Paga al instante desde tu banco o billetera a la llave <span style="color:var(--gold2)">310 524 2023</span>.</div>
     <div><b>Confección local</b>Telas naturales y costuras hechas con cuidado.</div>
   </div>
 </section>
@@ -224,7 +224,7 @@ footer b{color:var(--ink);font-weight:400}
   <div class="foot">
     <div style="display:flex;justify-content:space-between"><span>Total</span><b id="total" style="color:var(--gold2);font-weight:400">$0</b></div>
     <a class="btn solid" id="pay" href="https://wa.me/573106931746" target="_blank" rel="noopener">Pedir por WhatsApp</a>
-    <div class="pay"><span>Paga con <b>Bre-B</b> a la llave</span><strong>313 699 8645</strong><button id="copy" type="button">Copiar llave</button></div>
+    <div class="pay"><span>Paga con <b>Bre-B</b> a la llave</span><strong>310 524 2023</strong><button id="copy" type="button">Copiar llave</button></div>
     <p style="margin:0;font-size:14px;color:var(--soft)">Envía tu pedido por WhatsApp, haz el pago por Bre-B desde tu banco o billetera y mándanos el comprobante por el mismo chat.</p>
   </div>
 </aside>
@@ -287,7 +287,7 @@ const renderC=()=>{
   loadPhotos(items);
   const tot=cart.reduce((s,i)=>s+i.q*P.find(p=>p.id===i.id).p,0);
   document.getElementById('total').textContent=money(tot);
-  const txt=cart.length?'Hola, quiero hacer este pedido:\n'+cart.map(i=>{const x=P.find(p=>p.id===i.id);return `- ${i.q} x ${x.n} (talla ${i.s}) ${money(x.p*i.q)}`}).join('\n')+`\nTotal: ${money(tot)}\nPagaré por Bre-B a la llave 313 699 8645.`:'Hola, quiero información sobre sus prendas.';
+  const txt=cart.length?'Hola, quiero hacer este pedido:\n'+cart.map(i=>{const x=P.find(p=>p.id===i.id);return `- ${i.q} x ${x.n} (talla ${i.s}) ${money(x.p*i.q)}`}).join('\n')+`\nTotal: ${money(tot)}\nPagaré por Bre-B a la llave 310 524 2023.`:'Hola, quiero información sobre sus prendas.';
   document.getElementById('pay').href=WA+'?text='+encodeURIComponent(txt);
 };
 const open=o=>{cartEl.classList.toggle('open',o);shade.classList.toggle('on',o);cartEl.setAttribute('aria-hidden',!o)};
@@ -311,7 +311,7 @@ document.getElementById('close').onclick=()=>open(false);
 shade.onclick=()=>open(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
 renderC();
-document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText('3136998645');e.target.textContent='¡Copiada!'}catch(err){e.target.textContent='3136998645'}setTimeout(()=>e.target.textContent='Copiar llave',2000)};
+document.getElementById('copy').onclick=async e=>{try{await navigator.clipboard.writeText('3105242023');e.target.textContent='¡Copiada!'}catch(err){e.target.textContent='3105242023'}setTimeout(()=>e.target.textContent='Copiar llave',2000)};
 
 document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const t=`Hola, soy ${e.target.name.value}. ${e.target.text.value}`;const a=document.getElementById('waSend');a.href=WA+'?text='+encodeURIComponent(t);a.hidden=false;a.focus();document.getElementById('msg').textContent='Toca el botón para enviar tu mensaje por WhatsApp.'});
 }
