@@ -78,7 +78,12 @@ select,input,textarea{font:300 16px Jost,sans-serif;min-height:46px;border:1px s
 #sort{margin-left:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:36px 24px}
 .p{display:flex;flex-direction:column;gap:10px}
-.p .photo{aspect-ratio:3/4}
+.p .photo{aspect-ratio:1/1.09}
+.p .photo img{object-fit:contain;background:#05101a}
+.cols2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cols2 small{color:var(--soft);font-size:14px}
+.sw{min-height:0;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle,var(--sw) 58%,transparent 60%)}
+.sw:hover{background:radial-gradient(circle,var(--sw) 58%,transparent 60%)}
+.sw[aria-pressed=true]{border-color:var(--gold2)}
 .p .photo .ph b{font-size:64px}
 .tag{position:absolute;top:12px;left:12px;z-index:1;background:var(--gold);color:#0d0c0b;font-size:13px;font-weight:500;padding:3px 10px}
 .p h3{font-size:22px;margin:4px 0 0}
@@ -171,7 +176,7 @@ footer b{color:var(--ink);font-weight:400}
       </select>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="note">Productos y precios de ejemplo.</p>
+    
   </div>
 </section>
 
@@ -233,23 +238,20 @@ footer b{color:var(--ink);font-weight:400}
 <script>
 {
 /* ===== TUS PRODUCTOS =====
-   Para cada prenda: nombre (n), precio (p), precio anterior si está en oferta (o),
-   línea (g: mujer, hombre o basicos) y el nombre de su foto (f).
-   Sube las fotos a GitHub con esos mismos nombres (ej. foto1.jpg). */
+   n: nombre · p: precio (null = a consultar) · o: precio anterior si está en oferta
+   g: mujer, hombre o basicos · f: nombre de la foto en GitHub
+   s: tallas · c: colores [nombre, color] */
 const P=[
- {id:1,n:'Vestido midi satinado',p:189000,g:'mujer',f:'foto1.jpg'},
- {id:2,n:'Blazer de lino',p:229000,o:279000,g:'mujer',f:'foto2.jpg'},
- {id:3,n:'Camisa de seda',p:149000,g:'mujer',f:'foto3.jpg'},
- {id:4,n:'Chaqueta de cuero',p:349000,g:'hombre',f:'foto4.jpg'},
- {id:5,n:'Camisa Oxford',p:129000,o:159000,g:'hombre',f:'foto5.jpg'},
- {id:6,n:'Pantalón de sastre',p:169000,g:'hombre',f:'foto6.jpg'},
- {id:7,n:'Suéter de punto',p:139000,g:'basicos',f:'foto7.jpg'},
- {id:8,n:'Camiseta de algodón',p:69000,o:89000,g:'basicos',f:'foto8.jpg'}
+ {id:1,n:'Jean Dsquared² Hombre',p:165000,g:'hombre',f:'foto1.png.jpeg',
+  s:['30','31','32','34'],c:[['Negro','#1c1c1c'],['Gris','#5a5a5a'],['Azul oscuro','#1f2a44'],['Azul claro','#6f86a6']]},
+ {id:2,n:'Jean Demente Hombre',p:87000,g:'hombre',f:'foto2.png.jpeg',
+  s:['30','32','34','36'],c:[['Negro','#1c1c1c'],['Azul medio','#3b5a9a'],['Gris azulado','#4b5566'],['Azul oscuro','#26355e']]}
 ];
-const cols=[['Mujer','Vestidos, blazers y blusas','mujer'],['Hombre','Camisas, chaquetas y pantalones','hombre'],['Básicos','Lo esencial de todos los días','basicos'],['Ofertas','Hasta 30% de descuento','ofertas']];
+const cols=[['Mujer','Vestidos, blazers y blusas','mujer'],['Hombre','Jeans y prendas para él','hombre'],['Básicos','Lo esencial de todos los días','basicos'],['Ofertas','Hasta 30% de descuento','ofertas']];
 
 const WA='https://wa.me/573106931746';
 const money=n=>'$'+n.toLocaleString('es-CO');
+const price=n=>n==null?'Precio a consultar':money(n);
 const photo=(f,alt,extra='')=>`<div class="photo" data-img="${f}" data-alt="${alt}">${extra}<div class="ph"><div><b>${alt.charAt(0)}</b></div></div></div>`;
 // Load a photo only if the file exists; otherwise keep the elegant placeholder
 const loadPhotos=root=>root.querySelectorAll('.photo[data-img]:not([data-done])').forEach(el=>{
@@ -259,17 +261,19 @@ const loadPhotos=root=>root.querySelectorAll('.photo[data-img]:not([data-done])'
 
 document.getElementById('cols').innerHTML=cols.map(([n,d,f])=>`<a class="col" href="#tienda" data-f="${f}"><h3>${n}</h3><span>${d}</span><i>Ver más →</i></a>`).join('');
 
-const sel={};let filt='todo',sort='pop';
+const sel={},selC={};let filt='todo',sort='pop';
 const F=[['todo','Todo'],['mujer','Mujer'],['hombre','Hombre'],['basicos','Básicos'],['ofertas','Ofertas']];
 const fEl=document.getElementById('filters'),grid=document.getElementById('grid');
 const renderF=()=>fEl.innerHTML=F.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===filt}">${l}</button>`).join('');
 const render=()=>{
   const L=P.filter(x=>filt==='todo'||(filt==='ofertas'?x.o:x.g===filt));
   if(sort!=='pop')L.sort((a,b)=>sort==='asc'?a.p-b.p:b.p-a.p);
-  grid.innerHTML=L.map(x=>`<article class="p">${photo(x.f,x.n,x.o?`<span class="tag">-${Math.round((1-x.p/x.o)*100)}%</span>`:'')}
+  grid.innerHTML=L.length?'':'<p class="lead">Pronto tendremos prendas en esta sección. Escríbenos por WhatsApp para conocer las novedades.</p>';
+  grid.innerHTML+=L.map(x=>`<article class="p">${photo(x.f,x.n,x.o?`<span class="tag">-${Math.round((1-x.p/x.o)*100)}%</span>`:'')}
   <h3>${x.n}</h3>
-  <div>${x.o?`<span class="old">${money(x.o)}</span>`:''}<span class="price">${money(x.p)}</span></div>
-  <div class="sizes" role="group" aria-label="Talla">${['XS','S','M','L','XL'].map(s=>`<button data-id="${x.id}" data-s="${s}" aria-pressed="${sel[x.id]===s}">${s}</button>`).join('')}</div>
+  <div>${x.o?`<span class="old">${money(x.o)}</span>`:''}<span class="price">${price(x.p)}</span></div>
+  ${x.c?`<div class="cols2" role="group" aria-label="Color">${x.c.map(([cn,hx])=>`<button class="sw" data-cid="${x.id}" data-c="${cn}" aria-label="${cn}" title="${cn}" aria-pressed="${selC[x.id]===cn}" style="--sw:${hx}"></button>`).join('')}<small>${selC[x.id]||'Elige color'}</small></div>`:''}
+  <div class="sizes" role="group" aria-label="Talla">${(x.s||['XS','S','M','L','XL']).map(s=>`<button data-id="${x.id}" data-s="${s}" aria-pressed="${sel[x.id]===s}">${s}</button>`).join('')}</div>
   <button data-add="${x.id}">Agregar al carrito</button></article>`).join('');
   loadPhotos(grid);
 };
@@ -284,21 +288,24 @@ const save=()=>{try{localStorage.setItem('sed-cart',JSON.stringify(cart))}catch(
 const cartEl=document.getElementById('cart'),shade=document.getElementById('shade'),items=document.getElementById('items');
 const renderC=()=>{
   document.getElementById('count').textContent=cart.reduce((s,i)=>s+i.q,0);
-  items.innerHTML=cart.length?cart.map((i,k)=>{const x=P.find(p=>p.id===i.id);return `<div class="it">${photo(x.f,x.n)}<div>${x.n}<br><small>Talla ${i.s} · ${money(x.p)}</small></div><div class="qty"><button data-d="${k}" aria-label="Quitar uno">−</button><span>${i.q}</span><button data-u="${k}" aria-label="Agregar uno">+</button></div></div>`}).join(''):'<p style="color:var(--soft)">Tu carrito está vacío. Elige una prenda y su talla para empezar.</p>';
+  items.innerHTML=cart.length?cart.map((i,k)=>{const x=P.find(p=>p.id===i.id);return `<div class="it">${photo(x.f,x.n)}<div>${x.n}<br><small>Talla ${i.s}${i.c?' · '+i.c:''} · ${price(x.p)}</small></div><div class="qty"><button data-d="${k}" aria-label="Quitar uno">−</button><span>${i.q}</span><button data-u="${k}" aria-label="Agregar uno">+</button></div></div>`}).join(''):'<p style="color:var(--soft)">Tu carrito está vacío. Elige una prenda y su talla para empezar.</p>';
   loadPhotos(items);
-  const tot=cart.reduce((s,i)=>s+i.q*P.find(p=>p.id===i.id).p,0);
-  document.getElementById('total').textContent=money(tot);
-  const txt=cart.length?'Hola, quiero hacer este pedido:\n'+cart.map(i=>{const x=P.find(p=>p.id===i.id);return `- ${i.q} x ${x.n} (talla ${i.s}) ${money(x.p*i.q)}`}).join('\n')+`\nTotal: ${money(tot)}\nPagaré por Bre-B a la llave 310 524 2023.`:'Hola, quiero información sobre sus prendas.';
+  const tot=cart.reduce((s,i)=>s+i.q*(P.find(p=>p.id===i.id).p||0),0),open1=cart.some(i=>P.find(p=>p.id===i.id).p==null);
+  document.getElementById('total').textContent=open1?(tot?money(tot)+' + por confirmar':'Por confirmar'):money(tot);
+  const txt=cart.length?'Hola, quiero hacer este pedido:\n'+cart.map(i=>{const x=P.find(p=>p.id===i.id);return `- ${i.q} x ${x.n} (talla ${i.s}${i.c?', color '+i.c:''}) ${x.p==null?'precio a consultar':money(x.p*i.q)}`}).join('\n')+`\nTotal: ${open1?'por confirmar':money(tot)}\nPagaré por Bre-B a la llave 310 524 2023.`:'Hola, quiero información sobre sus prendas.';
   document.getElementById('pay').href=WA+'?text='+encodeURIComponent(txt);
 };
 const open=o=>{cartEl.classList.toggle('open',o);shade.classList.toggle('on',o);cartEl.setAttribute('aria-hidden',!o)};
 grid.addEventListener('click',e=>{
   const s=e.target.closest('[data-s]');
   if(s){sel[s.dataset.id]=s.dataset.s;render();return}
+  const c=e.target.closest('[data-cid]');
+  if(c){selC[c.dataset.cid]=c.dataset.c;render();return}
   const a=e.target.closest('[data-add]');if(!a)return;
-  const id=+a.dataset.add,size=sel[id];
-  if(!size){a.textContent='Elige una talla primero';setTimeout(()=>a.textContent='Agregar al carrito',1600);return}
-  const f=cart.find(i=>i.id===id&&i.s===size);f?f.q++:cart.push({id,s:size,q:1});
+  const id=+a.dataset.add,size=sel[id],x=P.find(p=>p.id===id),col=selC[id]||'';
+  const need=!size?'Elige una talla primero':(x.c&&!col)?'Elige un color primero':'';
+  if(need){a.textContent=need;setTimeout(()=>a.textContent='Agregar al carrito',1600);return}
+  const f=cart.find(i=>i.id===id&&i.s===size&&(i.c||'')===col);f?f.q++:cart.push({id,s:size,c:col,q:1});
   save();renderC();open(true);
 });
 items.addEventListener('click',e=>{
